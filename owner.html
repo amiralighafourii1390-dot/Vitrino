@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vitrino | Owner Panel</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #090b10;
+      color: #f5f5f5;
+      font-family: Tahoma, sans-serif;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+
+    h1 { color: #a78bfa; }
+
+    .card {
+      background: #151923;
+      border: 1px solid #292f3d;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    input, button, select {
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      border-radius: 9px;
+      border: 1px solid #343b4b;
+      background: #0c1018;
+      color: white;
+      font-size: 14px;
+    }
+
+    button {
+      background: #7c3aed;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover { background: #6d28d9; }
+
+    .order {
+      border: 1px solid #343b4b;
+      padding: 18px;
+      border-radius: 12px;
+      margin-top: 15px;
+      line-height: 2;
+    }
+
+    .muted { color: #a1a1aa; }
+
+    #dashboard { display: none; }
+
+    #message {
+      margin-top: 15px;
+      color: #c4b5fd;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .top button { width: auto; }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>VITRINO</h1>
+  <p class="muted">پنل مدیریت سفارش‌ها</p>
+
+  <section class="card" id="login">
+    <h2>ورود Owner</h2>
+
+    <input id="email" type="email" placeholder="ایمیل حساب Owner">
+    <input id="password" type="password" placeholder="رمز عبور">
+
+    <button id="loginBtn">ورود به پنل</button>
+    <p id="message"></p>
+  </section>
+
+  <section id="dashboard">
+
+    <div class="top">
+      <h2>مدیریت سفارش‌ها</h2>
+      <button id="logoutBtn">خروج از حساب</button>
+    </div>
+
+    <div id="orders"></div>
+
+  </section>
+
+</div>
+
+<script type="module">
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL =
+'https://vcaxuytuabjilqgdivie.supabase.co';
+
+// کلید عمومی پروژه را اینجا قرار بده.
+const SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';
+
+const OWNER_UID =
+'f878141d-eae6-4ebe-9081-312944125099';
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginBox = document.getElementById('login');
+const dashboard = document.getElementById('dashboard');
+const message = document.getElementById('message');
+const ordersBox = document.getElementById('orders');
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+async function checkOwner() {
+  const { data: { session } } =
+    await supabase.auth.getSession();
+
+  if (!session) return;
+
+  if (session.user.id !== OWNER_UID) {
+    await supabase.auth.signOut();
+    showMessage('این حساب اجازه ورود به پنل را ندارد.');
+    return;
+  }
+
+  loginBox.style.display = 'none';
+  dashboard.style.display = 'block';
+
+  loadOrders();
+}
+
+document.getElementById('loginBtn')
+.addEventListener('click', async () => {
+
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+
+  showMessage('در حال بررسی اطلاعات...');
+
+  const { data, error } =
+    await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+  if (error) {
+    showMessage('ورود ناموفق بود. اطلاعات را بررسی کن.');
+    return;
+  }
+
+  if (data.user.id !== OWNER_UID) {
+    await supabase.auth.signOut();
+    showMessage('این حساب Owner نیست.');
+    return;
+  }
+
+  checkOwner();
+});
+
+async function loadOrders() {
+
+  ordersBox.textContent = 'در حال دریافت سفارش‌ها...';
+
+  const { data, error } = await supabase
+    .from('orders')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    ordersBox.textContent =
+      'خطا در دریافت سفارش‌ها: ' + error.message;
+    return;
+  }
+
+  ordersBox.replaceChildren();
+
+  if (!data.length) {
+    ordersBox.textContent = 'هنوز سفارشی ثبت نشده است.';
+    return;
+  }
+
+  data.forEach(order => {
+
+    const card = document.createElement('div');
+    card.className = 'order';
+
+    const title = document.createElement('h3');
+    title.textContent = 'سفارش #' + order.id;
+
+    const details = document.createElement('p');
+    details.textContent =
+      `مشتری: ${order.customer_name}
+راه ارتباطی: ${order.contact}
+خدمت: ${order.service}
+پلن: ${order.plan}`;
+
+    const status = document.createElement('select');
+
+    const statuses = [
+      ['pending', 'در انتظار'],
+      ['processing', 'در حال انجام'],
+      ['completed', 'تکمیل‌شده'],
+      ['cancelled', 'لغوشده']
+    ];
+
+    statuses.forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      status.appendChild(option);
+    });
+
+    status.value = order.status;
+
+    const save = document.createElement('button');
+    save.textContent = 'ذخیره وضعیت';
+
+    save.addEventListener('click', async () => {
+      const { error } = await supabase
+        .from('orders')
+        .update({ status: status.value })
+        .eq('id', order.id);
+
+      if (error) {
+        alert('خطا: ' + error.message);
+      } else {
+        alert('وضعیت سفارش ذخیره شد.');
+      }
+    });
+
+    const date = document.createElement('p');
+    date.className = 'muted';
+    date.textContent =
+      'تاریخ ثبت: ' +
+      new Date(order.created_at).toLocaleString('fa-IR');
+
+    card.append(title, details, status, save, date);
+    ordersBox.appendChild(card);
+  });
+}
+
+document.getElementById('logoutBtn')
+.addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  location.reload();
+});
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (!session) {
+    dashboard.style.display = 'none';
+    loginBox.style.display = 'block';
+  }
+});
+
+checkOwner();
+</script>
+
+</body>
+</html>
