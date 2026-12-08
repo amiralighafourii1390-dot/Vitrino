@@ -1,284 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vitrino | Owner Panel</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: #090b10;
-      color: #f5f5f5;
-      font-family: Tahoma, sans-serif;
-    }
-
-    .container {
-      max-width: 1000px;
-      margin: 50px auto;
-      padding: 20px;
-    }
-
-    h1 { color: #a78bfa; }
-
-    .card {
-      background: #151923;
-      border: 1px solid #292f3d;
-      border-radius: 16px;
-      padding: 24px;
-      margin-bottom: 20px;
-    }
-
-    input, button, select {
-      width: 100%;
-      padding: 13px;
-      margin-top: 12px;
-      border-radius: 9px;
-      border: 1px solid #343b4b;
-      background: #0c1018;
-      color: white;
-      font-size: 14px;
-    }
-
-    button {
-      background: #7c3aed;
-      border: none;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    button:hover { background: #6d28d9; }
-
-    .order {
-      border: 1px solid #343b4b;
-      padding: 18px;
-      border-radius: 12px;
-      margin-top: 15px;
-      line-height: 2;
-    }
-
-    .muted { color: #a1a1aa; }
-
-    #dashboard { display: none; }
-
-    #message {
-      margin-top: 15px;
-      color: #c4b5fd;
-    }
-
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-
-    .top button { width: auto; }
-  </style>
-</head>
-
-<body>
-<div class="container">
-
-  <h1>VITRINO</h1>
-  <p class="muted">پنل مدیریت سفارش‌ها</p>
-
-  <section class="card" id="login">
-    <h2>ورود Owner</h2>
-
-    <input id="email" type="email" placeholder="ایمیل حساب Owner">
-    <input id="password" type="password" placeholder="رمز عبور">
-
-    <button id="loginBtn">ورود به پنل</button>
-    <p id="message"></p>
-  </section>
-
-  <section id="dashboard">
-
-    <div class="top">
-      <h2>مدیریت سفارش‌ها</h2>
-      <button id="logoutBtn">خروج از حساب</button>
-    </div>
-
-    <div id="orders"></div>
-
-  </section>
-
-</div>
-
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vitrino | پنل Owner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b0a;color:#f2f5f3;font-family:Tahoma,Arial,sans-serif;line-height:1.9}.container{max-width:1050px;margin:35px auto;padding:20px}h1,h2{color:#69e6a2}.card{background:#101713;border:1px solid #24342a;border-radius:16px;padding:22px;margin-bottom:20px}input,button,select{width:100%;padding:13px;margin-top:10px;border-radius:9px;border:1px solid #34483b;background:#080e0a;color:white;font:inherit}button{background:#69e6a2;color:#07140d;border:0;cursor:pointer;font-weight:bold}button:disabled{opacity:.55;cursor:wait}.muted{color:#9aa69e}#dashboard{display:none}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top button{width:auto;padding:10px 20px}.order{border:1px solid #34483b;padding:16px;border-radius:12px;margin-top:14px;white-space:pre-line}.work-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.work{background:#080e0a;border:1px solid #34483b;border-radius:12px;overflow:hidden}.work img{width:100%;height:160px;object-fit:cover;display:block}.work p{padding:0 12px;word-break:break-word}.delete{background:#7d3030;color:#fff;margin:0 12px 12px;width:calc(100% - 24px)}.hint{font-size:12px;color:#9aa69e}
+</style></head>
+<body><div class="container">
+<h1>VITRINO.</h1><p class="muted">پنل مدیریت سفارش‌ها و نمونه‌کارها</p>
+<section class="card" id="login"><h2>ورود Owner</h2><input id="email" type="email" placeholder="ایمیل حساب Owner"><input id="password" type="password" placeholder="رمز عبور"><button id="loginBtn">ورود به پنل</button><p id="message" class="muted" role="status"></p></section>
+<section id="dashboard">
+<div class="top"><h2>مدیریت پنل</h2><button id="logoutBtn">خروج از حساب</button></div>
+<div class="card"><h2>افزودن نمونه‌کار تصویری</h2><p class="muted">فقط عکس‌های JPG، PNG یا WEBP تا حجم ۵ مگابایت پذیرفته می‌شوند. پس از بارگذاری، تصویر در گالری عمومی سایت نمایش داده می‌شود.</p><input id="workFile" type="file" accept="image/jpeg,image/png,image/webp"><button id="uploadBtn">بارگذاری عکس</button><p id="uploadMessage" class="muted" role="status"></p></div>
+<div class="card"><h2>نمونه‌کارهای بارگذاری‌شده</h2><div id="works" class="work-grid">در حال بارگذاری...</div></div>
+<div class="card"><h2>سفارش‌های دریافتی</h2><div id="orders"></div></div>
+</section></div>
 <script type="module">
-import { createClient } from
-'https://esm.sh/@supabase/supabase-js@2';
-
-const SUPABASE_URL =
-'https://vcaxuytuabjilqgdivie.supabase.co';
-
-// کلید عمومی پروژه را اینجا قرار بده.
-const SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';
-
-const OWNER_UID =
-'f878141d-eae6-4ebe-9081-312944125099';
-
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const loginBox = document.getElementById('login');
-const dashboard = document.getElementById('dashboard');
-const message = document.getElementById('message');
-const ordersBox = document.getElementById('orders');
-
-function showMessage(text) {
-  message.textContent = text;
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://vcaxuytuabjilqgdivie.supabase.co';
+const SUPABASE_KEY='sb_publishable_KYbRclk8Kxb1CNce2hX52g_NKNzQyYm';
+const OWNER_UID='f878141d-eae6-4ebe-9081-312944125099';
+const BUCKET='vitrino-portfolio';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const loginBox=document.getElementById('login'),dashboard=document.getElementById('dashboard'),message=document.getElementById('message'),ordersBox=document.getElementById('orders'),worksBox=document.getElementById('works');
+function showMessage(t){message.textContent=t;}
+async function checkOwner(){
+ const {data:{session}}=await supabase.auth.getSession();if(!session)return;
+ if(session.user.id!==OWNER_UID){await supabase.auth.signOut();showMessage('این حساب اجازه ورود به پنل را ندارد.');return;}
+ loginBox.style.display='none';dashboard.style.display='block';loadOrders();loadWorks();
 }
-
-async function checkOwner() {
-  const { data: { session } } =
-    await supabase.auth.getSession();
-
-  if (!session) return;
-
-  if (session.user.id !== OWNER_UID) {
-    await supabase.auth.signOut();
-    showMessage('این حساب اجازه ورود به پنل را ندارد.');
-    return;
-  }
-
-  loginBox.style.display = 'none';
-  dashboard.style.display = 'block';
-
-  loadOrders();
-}
-
-document.getElementById('loginBtn')
-.addEventListener('click', async () => {
-
-  const email = document.getElementById('email').value;
-  const password = document.getElementById('password').value;
-
-  showMessage('در حال بررسی اطلاعات...');
-
-  const { data, error } =
-    await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
-
-  if (error) {
-    showMessage('ورود ناموفق بود. اطلاعات را بررسی کن.');
-    return;
-  }
-
-  if (data.user.id !== OWNER_UID) {
-    await supabase.auth.signOut();
-    showMessage('این حساب Owner نیست.');
-    return;
-  }
-
-  checkOwner();
+document.getElementById('loginBtn').addEventListener('click',async()=>{
+ const email=document.getElementById('email').value,password=document.getElementById('password').value;showMessage('در حال بررسی اطلاعات...');
+ const {data,error}=await supabase.auth.signInWithPassword({email,password});
+ if(error){showMessage('ورود ناموفق بود. اطلاعات را بررسی کن.');return;}
+ if(data.user.id!==OWNER_UID){await supabase.auth.signOut();showMessage('این حساب Owner نیست.');return;}checkOwner();
 });
-
-async function loadOrders() {
-
-  ordersBox.textContent = 'در حال دریافت سفارش‌ها...';
-
-  const { data, error } = await supabase
-    .from('orders')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    ordersBox.textContent =
-      'خطا در دریافت سفارش‌ها: ' + error.message;
-    return;
-  }
-
-  ordersBox.replaceChildren();
-
-  if (!data.length) {
-    ordersBox.textContent = 'هنوز سفارشی ثبت نشده است.';
-    return;
-  }
-
-  data.forEach(order => {
-
-    const card = document.createElement('div');
-    card.className = 'order';
-
-    const title = document.createElement('h3');
-    title.textContent = 'سفارش #' + order.id;
-
-    const details = document.createElement('p');
-    details.textContent =
-      `مشتری: ${order.customer_name}
-راه ارتباطی: ${order.contact}
-خدمت: ${order.service}
-پلن: ${order.plan}`;
-
-    const status = document.createElement('select');
-
-    const statuses = [
-      ['pending', 'در انتظار'],
-      ['processing', 'در حال انجام'],
-      ['completed', 'تکمیل‌شده'],
-      ['cancelled', 'لغوشده']
-    ];
-
-    statuses.forEach(([value, label]) => {
-      const option = document.createElement('option');
-      option.value = value;
-      option.textContent = label;
-      status.appendChild(option);
-    });
-
-    status.value = order.status;
-
-    const save = document.createElement('button');
-    save.textContent = 'ذخیره وضعیت';
-
-    save.addEventListener('click', async () => {
-      const { error } = await supabase
-        .from('orders')
-        .update({ status: status.value })
-        .eq('id', order.id);
-
-      if (error) {
-        alert('خطا: ' + error.message);
-      } else {
-        alert('وضعیت سفارش ذخیره شد.');
-      }
-    });
-
-    const date = document.createElement('p');
-    date.className = 'muted';
-    date.textContent =
-      'تاریخ ثبت: ' +
-      new Date(order.created_at).toLocaleString('fa-IR');
-
-    card.append(title, details, status, save, date);
-    ordersBox.appendChild(card);
+async function loadWorks(){
+ worksBox.textContent='در حال دریافت عکس‌ها...';
+ const {data,error}=await supabase.storage.from(BUCKET).list('',{limit:100,sortBy:{column:'created_at',order:'desc'}});
+ if(error){worksBox.textContent='خطا در دریافت عکس‌ها: '+error.message;return;}
+ worksBox.replaceChildren();
+ const files=(data||[]).filter(f=>f.id);
+ if(!files.length){worksBox.textContent='هنوز عکسی بارگذاری نشده است.';return;}
+ files.forEach(file=>{
+  const card=document.createElement('article');card.className='work';
+  const img=document.createElement('img');img.src=supabase.storage.from(BUCKET).getPublicUrl(file.name).data.publicUrl;img.alt=file.name;
+  const name=document.createElement('p');name.textContent=file.name;
+  const del=document.createElement('button');del.className='delete';del.textContent='حذف عکس';
+  del.addEventListener('click',async()=>{
+   if(!confirm('این عکس از گالری سایت حذف شود؟'))return;
+   del.disabled=true;const {error}=await supabase.storage.from(BUCKET).remove([file.name]);
+   if(error){alert('حذف انجام نشد: '+error.message);del.disabled=false;}else loadWorks();
   });
+  card.append(img,name,del);worksBox.appendChild(card);
+ });
 }
-
-document.getElementById('logoutBtn')
-.addEventListener('click', async () => {
-  await supabase.auth.signOut();
-  location.reload();
+document.getElementById('uploadBtn').addEventListener('click',async()=>{
+ const input=document.getElementById('workFile'),file=input.files?.[0],btn=document.getElementById('uploadBtn'),out=document.getElementById('uploadMessage');
+ if(!file){out.textContent='اول یک عکس انتخاب کن.';return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){out.textContent='فرمت مجاز فقط JPG، PNG یا WEBP است.';return;}
+ if(file.size>5*1024*1024){out.textContent='حجم عکس باید حداکثر ۵ مگابایت باشد.';return;}
+ btn.disabled=true;out.textContent='در حال بارگذاری...';
+ const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'-').replace(/-+/g,'-').slice(-80);
+ const path=Date.now()+'-'+safeName;
+ const {error}=await supabase.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+ if(error){out.textContent='بارگذاری ناموفق بود: '+error.message;}else{out.textContent='عکس با موفقیت به گالری اضافه شد.';input.value='';loadWorks();}
+ btn.disabled=false;
 });
-
-supabase.auth.onAuthStateChange((_event, session) => {
-  if (!session) {
-    dashboard.style.display = 'none';
-    loginBox.style.display = 'block';
-  }
-});
-
+async function loadOrders(){
+ ordersBox.textContent='در حال دریافت سفارش‌ها...';
+ const {data,error}=await supabase.from('orders').select('*').order('created_at',{ascending:false});
+ if(error){ordersBox.textContent='خطا در دریافت سفارش‌ها: '+error.message;return;}
+ ordersBox.replaceChildren();if(!data.length){ordersBox.textContent='هنوز سفارشی ثبت نشده است.';return;}
+ data.forEach(order=>{
+  const card=document.createElement('div');card.className='order';
+  const title=document.createElement('h3');title.textContent='سفارش #'+order.id;
+  const details=document.createElement('p');details.textContent='مشتری: '+order.customer_name+'\nراه ارتباطی: '+order.contact+'\nخدمت: '+order.service+'\nتوضیحات: '+(order.details||'—');
+  const status=document.createElement('select');
+  [['pending','در انتظار'],['processing','در حال انجام'],['completed','تکمیل‌شده'],['cancelled','لغوشده']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;status.appendChild(o);});
+  status.value=order.status;
+  const save=document.createElement('button');save.textContent='ذخیره وضعیت';
+  save.addEventListener('click',async()=>{const {error}=await supabase.from('orders').update({status:status.value}).eq('id',order.id);if(error)alert('خطا: '+error.message);else alert('وضعیت سفارش ذخیره شد.');});
+  const date=document.createElement('p');date.className='muted';date.textContent='تاریخ ثبت: '+new Date(order.created_at).toLocaleString('fa-IR');
+  card.append(title,details,status,save,date);ordersBox.appendChild(card);
+ });
+}
+document.getElementById('logoutBtn').addEventListener('click',async()=>{await supabase.auth.signOut();location.reload();});
+supabase.auth.onAuthStateChange((_event,session)=>{if(!session){dashboard.style.display='none';loginBox.style.display='block';}});
 checkOwner();
-</script>
-
-</body>
-</html>
+</script></body></html>
